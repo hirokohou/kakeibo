@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ふたりの家計簿</title>
+<meta name="description" content="夫婦で共有できるシンプルな家計簿">
+<meta name="theme-color" content="#e7e4df" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="家計簿">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, practical, a pocket ledger two people keep together
+   IDEA: a household ledger book — ruled rows, a stamped total, a shared pen
+   PICTURE: the big amount readout over a firm numeric keypad; on report, a donut of the month
+   COLOUR and TYPE: stone ground, white sheets, black ink, brick accent; Schibsted Grotesk numerals + Noto Sans JP
+   LAYOUT: phone app — month bar on top, one view at a time, fixed tab bar at bottom */
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e4df,#171513);--card:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#ece8e2);
+--mut:light-dark(#6e6860,#9d958b);--line:light-dark(#d8d3cc,#36312c);--acc:#c8371e;--acc2:light-dark(#fbe7e2,#3a1f19);
+--inc:light-dark(#2f6b4f,#7fc4a0);--key:light-dark(#f4f2ef,#2b2723)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk","Noto Sans JP",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.num{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;min-height:100%;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(88px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:8px;padding:6px 0 12px}
+.top h1{font-size:17px;margin:0;flex:1;font-weight:700}
+.mon{display:flex;align-items:center;gap:2px;background:var(--card);border-radius:22px;padding:2px}
+.mon b{font-size:15px;padding:0 6px;min-width:88px;text-align:center}
+.ib{width:40px;height:40px;border:0;background:none;border-radius:50%;font-size:18px;display:grid;place-items:center}
+.ib:hover{background:var(--key)}
+.chip{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:5px}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block}
+.chip.ok i{background:var(--inc)}.chip.local i{background:#d9a441}
+.note{background:var(--acc2);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--key);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{border:0;background:none;height:40px;border-radius:9px;font-weight:600;color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.seg button.on.o{color:var(--acc)}.seg button.on.i{color:var(--inc)}
+.row{display:flex;gap:8px;align-items:center}
+.field{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
+.field label{font-size:13px;color:var(--mut);width:5.2em;flex:none;white-space:nowrap}
+.field input{flex:1;border:0;background:none;font-size:16px;height:36px;outline:none}
+.field input:focus-visible{outline:none}
+.field:focus-within{border-color:var(--acc)}
+.amt{display:flex;align-items:baseline;justify-content:flex-end;gap:6px;padding:6px 2px 10px;border-bottom:2px solid var(--ink)}
+.amt span{font-size:15px;color:var(--mut)}
+.amt b{font-size:clamp(36px,12vw,52px);line-height:1.05;font-weight:700}
+.amt b.z{color:var(--line)}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 4px}
+.cat{border:1px solid var(--line);background:none;border-radius:12px;min-height:58px;padding:6px 2px;display:grid;justify-items:center;gap:3px;font-size:12px}
+.cat i{width:22px;height:22px;border-radius:7px;display:block}
+.cat.on{border:2px solid var(--ink);background:var(--key);font-weight:700}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.keys button{height:54px;border:0;border-radius:12px;background:var(--key);font-size:22px;font-weight:600}
+.keys button:active{transform:scale(.97)}
+.save{width:100%;height:54px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-size:17px;font-weight:700;margin-top:8px}
+.save.i{background:var(--inc);color:light-dark(#fff,#10241a)}
+.save:disabled{opacity:.45}
+.editbar{display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 12px;margin-bottom:12px;font-size:14px}
+.editbar span{flex:1}
+.editbar button{border:0;border-radius:9px;height:36px;padding:0 12px;background:var(--bg);color:var(--ink);font-weight:600}
+.editbar .del{background:var(--acc);color:#fff}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.tot div{font-size:12px;color:var(--mut)}
+.tot b{display:block;font-size:16px;color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:10px}
+.cal .h{font-size:11px;text-align:center;color:var(--mut);padding:2px 0}
+.cal .h.s{color:var(--acc)}.cal .h.a{color:#3f6e8c}
+.d{border:0;background:none;border-radius:10px;min-height:54px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:13px}
+.d small{font-size:10px;line-height:1.2;color:var(--acc)}.d small.p{color:var(--inc)}
+.d.t{background:var(--key)}.d.sel{outline:2px solid var(--ink);outline-offset:-2px}
+.d.x{visibility:hidden}
+.list{margin:0;padding:0;list-style:none}
+.list li{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list button{all:unset;display:flex;align-items:center;gap:10px;width:100%;cursor:pointer}
+.list i{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px;font-weight:700}
+.list .t{flex:1;line-height:1.3}.list .t small{display:block;color:var(--mut);font-size:12px}
+.list .v{font-weight:700}.list .v.p{color:var(--inc)}
+.lh{font-size:13px;color:var(--mut);margin:4px 2px 4px;display:flex;justify-content:space-between}
+.empty{color:var(--mut);font-size:14px;text-align:center;padding:22px 8px}
+.donut{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}
+.donut svg{width:150px;height:150px}
+.bars .b{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;padding:5px 0}
+.bars .tr{height:10px;background:var(--key);border-radius:5px;overflow:hidden}
+.bars .tr div{height:100%;border-radius:5px}
+.meter{height:14px;background:var(--key);border-radius:7px;overflow:hidden;margin:8px 0 6px}
+.meter div{height:100%;background:var(--ink)}.meter div.over{background:var(--acc)}
+.big{font-size:clamp(28px,9vw,40px);font-weight:700;line-height:1.05}
+h2{font-size:15px;margin:0 0 8px}
+.sub{font-size:13px;color:var(--mut)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs div{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:520px}
+.fig{position:relative;height:200px;margin:6px 0 2px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--mut)}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--mut);font-weight:500;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{padding:0 4px;border-bottom:1px solid var(--line);text-align:right;height:44px}
+tr:last-child td{border-bottom:0}
+tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+td button{all:unset;cursor:pointer;display:flex;align-items:center;gap:4px;min-height:44px;font-weight:600}
+td button:focus-visible{outline:2px solid var(--acc)}
+.neg{color:var(--acc)}.pos{color:var(--inc)}.dim{color:var(--line)}
+.tag{font-size:10px;border:1px solid var(--line);border-radius:5px;padding:0 4px;margin-left:4px;color:var(--mut);vertical-align:1px}
+.fx .field select{flex:1;border:0;background:none;font-size:16px;height:36px;outline:none}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;padding:10px 0 2px;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.add{width:100%;height:48px;border:1.5px dashed var(--line);border-radius:14px;background:none;font-weight:700;color:var(--mut);margin-bottom:12px}
+.tabs a{display:grid;justify-items:center;gap:2px;padding:8px 0 6px;font-size:11px;color:var(--mut);text-decoration:none;min-height:56px}
+.tabs a.on{color:var(--acc);font-weight:700}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.inp{width:120px;border:1px solid var(--line);border-radius:10px;height:44px;padding:0 10px;background:var(--bg);text-align:right;font-size:16px}
+.btn{border:1px solid var(--line);background:var(--key);border-radius:10px;height:44px;padding:0 14px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+.hero{text-align:center;padding:28px 0 18px}
+.err{color:var(--acc);font-size:14px;min-height:1.5em;margin:8px 0 0}
+.link{display:block;margin:12px auto 0;border:0;background:none;color:var(--mut);text-decoration:underline;min-height:44px;font-size:14px}
+.top .ib{color:var(--ink)}
+body.gated .tabs,body.gated #st{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <h1>ふたりの家計簿</h1>
+    <span class="chip" id="st"><i></i><span>読み込み中…</span></span>
+    <a class="ib" id="gear" href="#settings" aria-label="設定" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></a>
+  </div>
+  <div class="note" id="localNote" hidden>お試しモード：Firebaseがまだ設定されていないため、記録はこの端末の中だけに保存されます。</div>
+
+  <!-- 読み込み中 -->
+  <section id="g-wait" class="gate"><div class="empty">読み込み中…</div></section>
+
+  <!-- ログイン -->
+  <section id="g-login" class="gate" hidden>
+    <div class="hero"><svg viewBox="0 0 120 120" width="96" height="96" aria-hidden="true"><rect x="10" y="10" width="100" height="100" rx="24" fill="#c8371e"/><rect x="30" y="26" width="60" height="70" rx="6" fill="#fff"/><path d="M38 44h44M38 56h44M38 68h44M38 80h28" stroke="#e7a99c" stroke-width="3" stroke-linecap="round"/><rect x="30" y="26" width="10" height="70" rx="3" fill="#141210"/></svg>
+      <h2 style="font-size:24px;margin:10px 0 4px">ふたりの家計簿</h2><p class="sub" style="margin:0">夫婦で同じ家計簿をつけるアプリ</p></div>
+    <form class="card" id="loginForm" novalidate>
+      <div class="seg"><button type="button" id="mLogin" class="on">ログイン</button><button type="button" id="mSignup">新しく登録</button></div>
+      <div class="field" id="nameRow" hidden><label for="lName">表示名</label><input id="lName" type="text" placeholder="例：たろう、はなこ" maxlength="20" autocomplete="nickname"></div>
+      <div class="field"><label for="lMail">メール</label><input id="lMail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"></div>
+      <div class="field"><label for="lPass">パスワード</label><input id="lPass" type="password" autocomplete="current-password" placeholder="6文字以上"></div>
+      <p class="err" id="lErr" role="alert"></p>
+      <button class="save" id="lGo" type="submit">ログイン</button>
+      <button type="button" class="link" id="lReset">パスワードを忘れたとき</button>
+    </form>
+  </section>
+
+  <!-- 家計簿を作る／参加する -->
+  <section id="g-setup" class="gate" hidden>
+    <div class="card"><h2>家計簿をはじめる</h2>
+      <p class="sub" style="margin:0 0 12px">ご夫婦のどちらか一人が新しく作り、もう一人は届いた招待リンク（または招待コード）で参加します。</p>
+      <button class="save" id="sCreate">新しい家計簿を作る</button>
+    </div>
+    <div class="card"><h2>招待されて参加する</h2>
+      <div class="field"><label for="sCode">招待コード</label><input id="sCode" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="12文字のコード"></div>
+      <p class="err" id="sErr" role="alert"></p>
+      <button class="save i" id="sJoin">参加する</button>
+    </div>
+    <button type="button" class="link" id="sOut">ログアウト</button>
+  </section>
+
+  <!-- 入力 -->
+  <section id="v-input">
+    <div class="editbar" id="editbar" hidden><span>記録を編集中</span><button id="delBtn" class="del">削除</button><button id="cancelEdit">やめる</button></div>
+    <div class="seg"><button id="tOut" class="o">支出</button><button id="tIn" class="i">収入</button></div>
+    <div class="card">
+      <div class="field"><label for="fDate">日付</label><input id="fDate" type="date"></div>
+      <div class="field"><label for="fMemo">メモ</label><input id="fMemo" type="text" placeholder="例：スーパー、ランチ" maxlength="60" autocomplete="off"></div>
+      <div class="amt"><span>¥</span><b id="amt" class="num z">0</b></div>
+      <div class="cats" id="cats"></div>
+    </div>
+    <div class="keys" id="keys"></div>
+    <button class="save" id="save">支出を記録する</button>
+  </section>
+
+  <!-- カレンダー -->
+  <section id="v-calendar" hidden>
+    <div class="row" style="justify-content:center;margin-bottom:10px"><div class="mon"><button class="ib pm" aria-label="前の月">‹</button><b class="mlabel num"></b><button class="ib nm" aria-label="次の月">›</button></div></div>
+    <div class="card">
+      <div class="tot" id="calTot"></div>
+      <div class="cal" id="cal"></div>
+    </div>
+    <div class="lh"><span id="dayLabel"></span><span id="dayTot" class="num"></span></div>
+    <div class="card"><ul class="list" id="dayList"></ul></div>
+  </section>
+
+  <!-- レポート -->
+  <section id="v-report" hidden>
+    <div class="row" style="justify-content:center;margin-bottom:10px"><div class="mon"><button class="ib pm" aria-label="前の月">‹</button><b class="mlabel num"></b><button class="ib nm" aria-label="次の月">›</button></div></div>
+    <div class="card">
+      <div class="sub">今月の予算残り</div>
+      <div class="big num" id="left"></div>
+      <div class="meter"><div id="meter"></div></div>
+      <div class="row sub" style="justify-content:space-between"><span id="usedTxt" class="num"></span><button class="btn" id="budBtn" style="height:36px">予算を設定</button></div>
+      <div class="row" id="budEdit" hidden style="margin-top:10px"><span class="sub">月の予算 ¥</span><input class="inp num" id="budIn" inputmode="numeric"><button class="btn" id="budSave">保存</button></div>
+    </div>
+    <div class="card"><div class="tot" id="repTot"></div></div>
+    <div class="card">
+      <div class="seg" style="margin-bottom:10px"><button id="rOut" class="o on">支出</button><button id="rIn" class="i">収入</button></div>
+      <div class="donut"><svg viewBox="0 0 150 150" id="donut"></svg><div class="bars" id="bars"></div></div>
+    </div>
+    <div class="card"><h2>だれが記録したか</h2><div class="bars" id="who"></div></div>
+    <div class="card"><h2>この月の記録</h2><ul class="list" id="monList"></ul></div>
+  </section>
+
+  <!-- 年間 -->
+  <section id="v-annual" hidden>
+    <div class="row" style="justify-content:center;margin-bottom:10px"><div class="mon"><button class="ib" id="py" aria-label="前の年">‹</button><b class="num" id="ylabel"></b><button class="ib" id="ny" aria-label="次の年">›</button></div></div>
+    <div class="card">
+      <div class="sub" id="yBalLbl"></div>
+      <div class="big num" id="yBal"></div>
+      <div class="tot" id="yTot" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">月ごとの収入と支出</h2><div class="leg"><span><i style="background:var(--inc)"></i>収入</span><span><i style="background:var(--acc)"></i>支出</span></div></div>
+      <div class="fig"><svg id="yChart"></svg></div>
+    </div>
+    <div class="card"><h2>年間収支一覧</h2><p class="sub" style="margin:0 0 4px">月をタップするとその月のレポートを開きます</p>
+      <table><thead><tr><th>月</th><th>収入</th><th>支出</th><th>収支</th></tr></thead><tbody id="yRows"></tbody><tfoot id="yFoot"></tfoot></table>
+    </div>
+    <div class="card"><h2>年間のカテゴリ別支出</h2><div class="bars" id="yCats"></div></div>
+  </section>
+
+  <!-- 固定費 -->
+  <section id="v-fixed" hidden>
+    <div class="card">
+      <div class="sub">毎月の固定費の合計</div>
+      <div class="big num" id="fxTot"></div>
+      <div class="sub" id="fxInc"></div>
+      <p class="sub" style="margin:8px 0 0">登録した固定費は、毎月その日になると自動で記録されます。自動で入った記録も、ふつうの記録と同じように変更・削除できます。</p>
+    </div>
+    <button class="add" id="fxNew">＋ 固定費を追加</button>
+    <div class="card fx" id="fxForm" hidden>
+      <h2 id="fxTitle">固定費を追加</h2>
+      <div class="seg"><button id="fOut" class="o">支出</button><button id="fIn" class="i">収入</button></div>
+      <div class="field"><label for="fxMemo">名前</label><input id="fxMemo" type="text" placeholder="例：家賃、スマホ代、保険" maxlength="40" autocomplete="off"></div>
+      <div class="field"><label for="fxAmt">金額 ¥</label><input id="fxAmt" class="num" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+      <div class="field"><label for="fxCat">カテゴリ</label><select id="fxCat"></select></div>
+      <div class="field"><label for="fxDay">毎月</label><select id="fxDay"></select></div>
+      <label class="chk" id="fxNowRow"><input type="checkbox" id="fxNow" checked>今月分から記録する</label>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="fxDel" style="color:var(--acc)" hidden>削除</button>
+        <span style="flex:1"></span>
+        <button class="btn" id="fxCancel">やめる</button>
+        <button class="btn" id="fxSave" style="background:var(--acc);color:#fff;border-color:var(--acc)">保存</button>
+      </div>
+    </div>
+    <div class="card"><h2>登録中の固定費</h2><ul class="list" id="fxList"></ul></div>
+  </section>
+
+  <!-- 設定 -->
+  <section id="v-settings" hidden>
+    <div class="card"><h2>夫婦で共有</h2>
+      <p class="sub" style="margin:0 0 8px">招待リンクをLINEなどで送ると、相手が同じ家計簿に参加できます。</p>
+      <div class="field"><label>招待コード</label><b class="num" id="code" style="flex:1;font-size:18px;letter-spacing:.04em"></b></div>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn" id="copyLink">招待リンクをコピー</button><button class="btn" id="copyCode">コードをコピー</button></div>
+      <h2 style="margin-top:16px">メンバー</h2><ul class="list" id="members"></ul>
+    </div>
+    <div class="card"><h2>あなたの表示名</h2>
+      <div class="row"><input class="inp" id="myName" maxlength="20" style="flex:1;text-align:left"><button class="btn" id="saveName">保存</button></div>
+    </div>
+    <div class="card"><h2>データ</h2>
+      <p class="sub" style="margin:0 0 8px">すべての記録をCSV（Excelで開けます）で書き出します。</p>
+      <button class="btn" id="csv">CSVで書き出す</button>
+    </div>
+    <div class="card"><h2>アカウント</h2><p class="sub" id="acct" style="margin:0 0 8px"></p><button class="btn" id="logout">ログアウト</button></div>
+  </section>
+</div>
+
+<nav class="tabs" id="tabs"><div>
+  <a href="#input" data-t="input"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>入力</a>
+  <a href="#calendar" data-t="calendar"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>カレンダー</a>
+  <a href="#report" data-t="report"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>レポート</a>
+  <a href="#annual" data-t="annual"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M6.5 20v-6M10.5 20V9M14.5 20v-8M18.5 20V5"/></svg>年間</a>
+  <a href="#fixed" data-t="fixed"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/><path d="M12 8v4l2.5 2"/></svg>固定費</a>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<script src="./firebase-config.js"></script>
+<script src="./app.js" defer></script>
+</body>
+</html>
