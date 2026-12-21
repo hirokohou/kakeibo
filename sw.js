@@ -1,7 +1,7 @@
 // オフラインでも開けるように、アプリの画面ファイルを端末に保存する。
 // 画面を更新したら VERSION を変える。
-const VERSION = "kakeibo-v4";
-const SHELL = ["./", "./index.html", "./app.js", "./firebase-config.js", "./manifest.webmanifest",
+const VERSION = "kakeibo-v5";
+const SHELL = ["./", "./index.html", "./app.js", "./firebase-config.js", "./push-config.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -21,4 +21,22 @@ self.addEventListener("fetch", e => {
       return r;
     }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match("./index.html")))
   );
+});
+
+// 通知：相手が記録したときに届く
+self.addEventListener("push", e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "ふたりの家計簿", {
+    body: d.body || "", icon: "./icons/icon-192.png", badge: "./icons/icon-192.png",
+    tag: d.tag, data: { url: d.url || "./" },
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "./", self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
+    for (const c of cs) { if ("focus" in c) { try { c.navigate(url); } catch (_) {} return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
 });
