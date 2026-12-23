@@ -39,6 +39,17 @@ button{cursor:pointer}
 .top h1{font-size:17px;margin:0;flex:1;font-weight:700}
 .mon{display:flex;align-items:center;gap:2px;background:var(--card);border-radius:22px;padding:2px}
 .mon b{font-size:15px;padding:0 6px;min-width:88px;text-align:center}
+.mlabel{border:0;background:none;font-size:15px;font-weight:700;padding:0 8px;min-width:104px;height:40px;border-radius:20px;text-align:center;cursor:pointer;white-space:nowrap}
+.mlabel::after{content:" ▾";font-size:11px;color:var(--mut)}
+.mlabel:hover{background:var(--key)}
+.mback{position:fixed;inset:0;background:#0003;z-index:20}
+.mpop{position:fixed;z-index:21;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 24px));background:var(--card);border-radius:18px;padding:12px;box-shadow:0 10px 30px #0003}
+.mph{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mph b{font-size:18px}
+.mpg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mpg button{height:48px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-size:15px;cursor:pointer}
+.mpg button.now{border-color:var(--acc);color:var(--acc);font-weight:700}
+.mpg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.mpf{display:flex;justify-content:space-between;margin-top:10px}
 .ib{width:40px;height:40px;border:0;background:none;border-radius:50%;font-size:18px;display:grid;place-items:center}
 .ib:hover{background:var(--key)}
 .chip{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:5px}
@@ -229,7 +240,7 @@ body.gated .tabs,body.gated #st{display:none}
 
   <!-- カレンダー -->
   <section id="v-calendar" hidden>
-    <div class="row" style="justify-content:center;margin-bottom:10px"><div class="mon"><button class="ib pm" aria-label="前の月">‹</button><b class="mlabel num"></b><button class="ib nm" aria-label="次の月">›</button></div></div>
+    <div class="row" style="justify-content:center;margin-bottom:10px"><div class="mon"><button class="ib pm" aria-label="前の月">‹</button><button class="mlabel num" aria-haspopup="dialog" aria-label="年月を選ぶ"></button><button class="ib nm" aria-label="次の月">›</button></div></div>
     <div class="card">
       <div class="tot" id="calTot"></div>
       <div class="cal" id="cal"></div>
@@ -240,7 +251,7 @@ body.gated .tabs,body.gated #st{display:none}
 
   <!-- レポート -->
   <section id="v-report" hidden>
-    <div class="row" style="justify-content:center;margin-bottom:10px"><div class="mon"><button class="ib pm" aria-label="前の月">‹</button><b class="mlabel num"></b><button class="ib nm" aria-label="次の月">›</button></div></div>
+    <div class="row" style="justify-content:center;margin-bottom:10px"><div class="mon"><button class="ib pm" aria-label="前の月">‹</button><button class="mlabel num" aria-haspopup="dialog" aria-label="年月を選ぶ"></button><button class="ib nm" aria-label="次の月">›</button></div></div>
     <div class="card">
       <div class="sub">今月の予算残り</div>
       <div class="big num" id="left"></div>
@@ -353,6 +364,12 @@ body.gated .tabs,body.gated #st{display:none}
   <a href="#fixed" data-t="fixed"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/><path d="M12 8v4l2.5 2"/></svg>固定費</a>
 </div></nav>
 <div class="toast" id="toast"></div>
+<div class="mback" id="mback" hidden></div>
+<div class="mpop" id="mpop" role="dialog" aria-label="年月を選ぶ" hidden>
+  <div class="mph"><button class="ib" id="mpPrev" aria-label="前の年">‹</button><b class="num" id="mpYear"></b><button class="ib" id="mpNext" aria-label="次の年">›</button></div>
+  <div class="mpg" id="mpGrid"></div>
+  <div class="mpf"><button class="btn" id="mpNow">今月</button><button class="btn" id="mpClose">閉じる</button></div>
+</div>
 
 <script src="./firebase-config.js"></script>
 <script src="./push-config.js"></script>
