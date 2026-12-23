@@ -1,6 +1,6 @@
 // オフラインでも開けるように、アプリの画面ファイルを端末に保存する。
 // 画面を更新したら VERSION を変える。
-const VERSION = "kakeibo-v7";
+const VERSION = "kakeibo-v8";
 const SHELL = ["./", "./index.html", "./app.js", "./firebase-config.js", "./push-config.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {

@@ -39,9 +39,9 @@ button{cursor:pointer}
 .top h1{font-size:17px;margin:0;flex:1;font-weight:700}
 .mon{display:flex;align-items:center;gap:2px;background:var(--card);border-radius:22px;padding:2px}
 .mon b{font-size:15px;padding:0 6px;min-width:88px;text-align:center}
-.mlabel{border:0;background:none;font-size:15px;font-weight:700;padding:0 8px;min-width:104px;height:40px;border-radius:20px;text-align:center;cursor:pointer;white-space:nowrap}
-.mlabel::after{content:" ▾";font-size:11px;color:var(--mut)}
-.mlabel:hover{background:var(--key)}
+.mlabel,.ylab{border:0;background:none;font-size:15px;font-weight:700;padding:0 8px;min-width:104px;height:40px;border-radius:20px;text-align:center;cursor:pointer;white-space:nowrap}
+.mlabel::after,.ylab::after{content:" ▾";font-size:11px;color:var(--mut)}
+.mlabel:hover,.ylab:hover{background:var(--key)}
 .mback{position:fixed;inset:0;background:#0003;z-index:20}
 .mpop{position:fixed;z-index:21;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 24px));background:var(--card);border-radius:18px;padding:12px;box-shadow:0 10px 30px #0003}
 .mph{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mph b{font-size:18px}
@@ -270,7 +270,7 @@ body.gated .tabs,body.gated #st{display:none}
 
   <!-- 年間 -->
   <section id="v-annual" hidden>
-    <div class="row" style="justify-content:center;margin-bottom:10px"><div class="mon"><button class="ib" id="py" aria-label="前の年">‹</button><b class="num" id="ylabel"></b><button class="ib" id="ny" aria-label="次の年">›</button></div></div>
+    <div class="row" style="justify-content:center;margin-bottom:10px"><div class="mon"><button class="ib" id="py" aria-label="前の年">‹</button><button class="ylab num" id="ylabel" aria-haspopup="dialog" aria-label="年を選ぶ"></button><button class="ib" id="ny" aria-label="次の年">›</button></div></div>
     <div class="card">
       <div class="sub" id="yBalLbl"></div>
       <div class="big num" id="yBal"></div>
