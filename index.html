@@ -70,6 +70,12 @@ body.inview .top{padding:2px 0 6px}
 .date input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;font-size:16px}
 .date:focus-within{outline:2px solid var(--acc)}
 .amtcard{padding:8px 12px}
+.amt small{font-size:12px;color:var(--mut);margin-right:auto;align-self:center;font-weight:600;white-space:nowrap;flex:none}
+.amtcard.inc .amt{cursor:pointer;border-bottom:2px solid transparent}
+.amtcard.inc .amt.on{border-bottom-color:var(--inc)}.amtcard.inc .amt.on small{color:var(--inc)}
+.amtcard.inc .amt:not(.on) b{font-size:22px;color:var(--mut)}.amtcard.inc .amt:not(.on) b.z{color:var(--line)}
+.amt.sub2 em{font-style:normal;font-size:12px;color:var(--mut);margin-right:6px;align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.amtcard.inc .amt.on b{font-size:clamp(28px,9vw,40px)}
 .memo{display:flex;align-items:center;gap:8px;padding-top:4px}
 .memo label{font-size:13px;color:var(--mut);flex:none}
 .memo input{flex:1;border:0;background:none;font-size:16px;height:34px;outline:none}
@@ -213,7 +219,8 @@ body.gated .tabs,body.gated #st{display:none}
       <label class="date"><span id="dateTxt" class="num"></span> ▾<input id="fDate" type="date" aria-label="日付"></label>
     </div>
     <div class="card amtcard">
-      <div class="amt"><span>¥</span><b id="amt" class="num z">0</b></div>
+      <div class="amt on" id="netRow" role="button" tabindex="0"><small id="netLbl" hidden>手取り</small><span>¥</span><b id="amt" class="num z">0</b></div>
+      <div class="amt sub2" id="grossRow" role="button" tabindex="0" hidden><small>額面</small><em id="grossDiff" class="num"></em><span>¥</span><b id="gross" class="num z">0</b></div>
       <div class="memo"><label for="fMemo">メモ</label><input id="fMemo" type="text" placeholder="例：スーパー、ランチ" maxlength="60" autocomplete="off"></div>
     </div>
     <div class="cats" id="cats" role="radiogroup" aria-label="カテゴリ"></div>
@@ -241,7 +248,7 @@ body.gated .tabs,body.gated #st{display:none}
       <div class="row sub" style="justify-content:space-between"><span id="usedTxt" class="num"></span><button class="btn" id="budBtn" style="height:36px">予算を設定</button></div>
       <div class="row" id="budEdit" hidden style="margin-top:10px"><span class="sub">月の予算 ¥</span><input class="inp num" id="budIn" inputmode="numeric"><button class="btn" id="budSave">保存</button></div>
     </div>
-    <div class="card"><div class="tot" id="repTot"></div></div>
+    <div class="card"><div class="tot" id="repTot"></div><p class="sub" id="repGross" style="margin:8px 0 0;text-align:center" hidden></p></div>
     <div class="card">
       <div class="seg" style="margin-bottom:10px"><button id="rOut" class="o on">支出</button><button id="rIn" class="i">収入</button></div>
       <div class="donut"><svg viewBox="0 0 150 150" id="donut"></svg><div class="bars" id="bars"></div></div>
@@ -257,6 +264,7 @@ body.gated .tabs,body.gated #st{display:none}
       <div class="sub" id="yBalLbl"></div>
       <div class="big num" id="yBal"></div>
       <div class="tot" id="yTot" style="margin-top:10px"></div>
+      <p class="sub" id="yGross" style="margin:8px 0 0;text-align:center" hidden></p>
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between"><h2 style="margin:0">月ごとの収入と支出</h2><div class="leg"><span><i style="background:var(--inc)"></i>収入</span><span><i style="background:var(--acc)"></i>支出</span></div></div>
@@ -281,7 +289,8 @@ body.gated .tabs,body.gated #st{display:none}
       <h2 id="fxTitle">固定費を追加</h2>
       <div class="seg"><button id="fOut" class="o">支出</button><button id="fIn" class="i">収入</button></div>
       <div class="field"><label for="fxMemo">名前</label><input id="fxMemo" type="text" placeholder="例：家賃、スマホ代、保険" maxlength="40" autocomplete="off"></div>
-      <div class="field"><label for="fxAmt">金額 ¥</label><input id="fxAmt" class="num" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+      <div class="field"><label for="fxAmt" id="fxAmtLbl">金額 ¥</label><input id="fxAmt" class="num" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+      <div class="field" id="fxGrossRow" hidden><label for="fxGross">額面 ¥</label><input id="fxGross" class="num" inputmode="numeric" placeholder="空欄でもOK" autocomplete="off"></div>
       <div class="field"><label for="fxCat">カテゴリ</label><select id="fxCat"></select></div>
       <div class="field"><label for="fxDay">毎月</label><select id="fxDay"></select></div>
       <label class="chk" id="fxNowRow"><input type="checkbox" id="fxNow" checked>今月分から記録する</label>
