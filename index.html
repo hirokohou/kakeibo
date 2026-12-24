@@ -138,7 +138,7 @@ body.inview .top{padding:2px 0 6px}
 h2{font-size:15px;margin:0 0 8px}
 .sub{font-size:13px;color:var(--mut)}
 .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-.tabs div{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:520px}
+.tabs div{display:grid;grid-template-columns:repeat(6,1fr);width:100%;max-width:520px}
 .fig{position:relative;height:200px;margin:6px 0 2px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .leg{display:flex;gap:14px;font-size:12px;color:var(--mut)}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -154,6 +154,10 @@ td button:focus-visible{outline:2px solid var(--acc)}
 .fx .field select{flex:1;border:0;background:none;font-size:16px;height:36px;outline:none}
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;padding:10px 0 2px;min-height:44px}
 .chk input{width:20px;height:20px;accent-color:var(--acc)}
+.abr{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
+.abr span{flex:1;min-width:0;line-height:1.25;font-size:14px}.abr span small{display:block;color:var(--mut);font-size:12px}
+.abr input{width:8.5em;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;height:40px;padding:0 10px;text-align:right}
+.list .v.m{color:var(--acc)}.list .old{color:var(--acc)}
 .add{width:100%;height:48px;border:1.5px dashed var(--line);border-radius:14px;background:none;font-weight:700;color:var(--mut);margin-bottom:12px}
 .tabs a{display:grid;justify-items:center;gap:2px;padding:8px 0 6px;font-size:11px;color:var(--mut);text-decoration:none;min-height:56px}
 .tabs a.on{color:var(--acc);font-weight:700}
@@ -315,6 +319,43 @@ body.gated .tabs,body.gated #st{display:none}
     <div class="card"><h2>登録中の固定費</h2><ul class="list" id="fxList"></ul></div>
   </section>
 
+  <!-- 資産 -->
+  <section id="v-assets" hidden>
+    <div class="card">
+      <div class="sub">資産の合計</div>
+      <div class="big num" id="asTot"></div>
+      <div class="sub" id="asDiff"></div>
+      <div class="tot" id="asOwn" style="margin-top:10px"></div>
+    </div>
+    <div class="card" id="asChartCard">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">資産の推移</h2><span class="sub">月末の残高</span></div>
+      <div class="fig"><svg id="asChart" role="img" aria-label="資産の推移のグラフ"></svg></div>
+    </div>
+    <button class="add" id="asBulk" style="border-style:solid;background:var(--card);color:var(--ink)">今月の残高をまとめて更新</button>
+    <div class="card fx" id="asBulkForm" hidden>
+      <h2 id="asBulkTitle">残高を更新</h2>
+      <p class="sub" style="margin:0 0 4px">通帳やアプリを見て、今の残高を入れてください。変わっていない口座はそのままで大丈夫です。</p>
+      <div id="asBulkRows"></div>
+      <div class="row" style="margin-top:10px"><span style="flex:1"></span><button class="btn" id="asBulkCancel">やめる</button><button class="btn" id="asBulkSave" style="background:var(--acc);color:#fff;border-color:var(--acc)">保存</button></div>
+    </div>
+    <button class="add" id="asNew">＋ 口座を追加</button>
+    <div class="card fx" id="asForm" hidden>
+      <h2 id="asTitle">口座を追加</h2>
+      <div class="field"><label for="asName">名前</label><input id="asName" type="text" placeholder="例：〇〇銀行、〇〇証券、財布" maxlength="30" autocomplete="off"></div>
+      <div class="field"><label for="asKind">種類</label><select id="asKind"></select></div>
+      <div class="field"><label for="asOwner">だれの</label><select id="asOwner"></select></div>
+      <div class="field"><label for="asBal" id="asBalLbl">残高 ¥</label><input id="asBal" class="num" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+      <p class="sub" id="asHint" style="margin:6px 0 0"></p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="asDel" style="color:var(--acc)" hidden>削除</button>
+        <span style="flex:1"></span>
+        <button class="btn" id="asCancel">やめる</button>
+        <button class="btn" id="asSave" style="background:var(--acc);color:#fff;border-color:var(--acc)">保存</button>
+      </div>
+    </div>
+    <div id="asLists"></div>
+  </section>
+
   <!-- 設定 -->
   <section id="v-settings" hidden>
     <div class="card"><h2>夫婦で共有</h2>
@@ -362,6 +403,7 @@ body.gated .tabs,body.gated #st{display:none}
   <a href="#report" data-t="report"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>レポート</a>
   <a href="#annual" data-t="annual"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M6.5 20v-6M10.5 20V9M14.5 20v-8M18.5 20V5"/></svg>年間</a>
   <a href="#fixed" data-t="fixed"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/><path d="M12 8v4l2.5 2"/></svg>固定費</a>
+  <a href="#assets" data-t="assets"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.7 10v8M14.3 10v8M19 10v8"/><path d="M3 20h18"/></svg>資産</a>
 </div></nav>
 <div class="toast" id="toast"></div>
 <div class="mback" id="mback" hidden></div>
