@@ -135,8 +135,16 @@ body.inview .top{padding:2px 0 6px}
 .list .v{font-weight:700}.list .v.p{color:var(--inc)}
 .lh{font-size:13px;color:var(--mut);margin:4px 2px 4px;display:flex;justify-content:space-between}
 .empty{color:var(--mut);font-size:14px;text-align:center;padding:22px 8px}
-.donut{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}
-.donut svg{width:150px;height:150px}
+.donut{display:flex;justify-content:center;margin:2px 0 6px}
+.donut svg{width:min(100%,320px);height:auto;aspect-ratio:1}
+.donut text{font-family:inherit}
+.clist{margin:0;padding:0;list-style:none}
+.clist li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 2px;border-top:1px solid var(--line)}
+.clist li>i{width:14px;height:14px;border-radius:4px}
+.clist .n{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clist .n small{color:var(--mut);font-size:13px;margin-left:6px}
+.clist b{font-size:17px}
+.clist .tr{grid-column:2/4;height:6px;background:var(--key);border-radius:3px;overflow:hidden}.clist .tr div{height:100%;border-radius:3px}
+.clist .empty{display:block;color:var(--mut);border:0;text-align:center}
 .bars .b{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;padding:5px 0}
 .bars .tr{height:10px;background:var(--key);border-radius:5px;overflow:hidden}
 .bars .tr div{height:100%;border-radius:5px}
@@ -275,7 +283,8 @@ body.gated .tabs,body.gated #st{display:none}
     <div class="card"><div class="tot" id="repTot"></div><p class="sub" id="repGross" style="margin:8px 0 0;text-align:center" hidden></p></div>
     <div class="card">
       <div class="seg" style="margin-bottom:10px"><button id="rOut" class="o on">支出</button><button id="rIn" class="i">収入</button></div>
-      <div class="donut"><svg viewBox="0 0 150 150" id="donut"></svg><div class="bars" id="bars"></div></div>
+      <div class="donut"><svg viewBox="0 0 300 300" id="donut" role="img"></svg></div>
+      <ul class="clist" id="bars"></ul>
     </div>
     <div class="card"><h2>だれが記録したか</h2><div class="bars" id="who"></div></div>
     <div class="card"><h2>この月の記録</h2><ul class="list" id="monList"></ul></div>
