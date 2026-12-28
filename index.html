@@ -408,8 +408,9 @@ body.gated .tabs,body.gated #st{display:none}
       <div class="row"><input class="inp" id="myName" maxlength="20" style="flex:1;text-align:left"><button class="btn" id="saveName">保存</button></div>
     </div>
     <div class="card"><h2>データ</h2>
-      <p class="sub" style="margin:0 0 8px">すべての記録をCSV（Excelで開けます）で書き出します。</p>
-      <button class="btn" id="csv">CSVで書き出す</button>
+      <p class="sub" style="margin:0 0 8px">CSV（Excelで開けます）で書き出します。</p>
+      <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn" id="csv">記録だけ書き出す</button><button class="btn" id="csvAll" style="background:var(--acc);color:#fff;border-color:var(--acc)">相談用にまとめて書き出す</button></div>
+      <p class="sub" style="margin:8px 0 0">「相談用」は、月ごとの収支・固定費・口座・資産の推移・すべての記録を1つのファイルにまとめます。家計の相談やライフプランづくりに使えます。</p>
     </div>
     <div class="card"><h2>アカウント</h2><p class="sub" id="acct" style="margin:0 0 8px"></p><button class="btn" id="logout">ログアウト</button></div>
   </section>
