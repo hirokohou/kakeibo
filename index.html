@@ -174,6 +174,9 @@ td button:focus-visible{outline:2px solid var(--acc)}
 .abr span{flex:1;min-width:0;line-height:1.25;font-size:14px}.abr span small{display:block;color:var(--mut);font-size:12px}
 .abr input{width:8.5em;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;height:40px;padding:0 10px;text-align:right}
 .list .v.m{color:var(--acc)}.list .old{color:var(--acc)}
+#fcSet .field label{width:7em}#fcSet .field select{flex:1;border:0;background:none;font-size:16px;height:36px;outline:none}
+#fcSet .fch{margin:4px 0 6px;font-size:12px}#fcChart{touch-action:pan-y}
+#fcTable{font-size:13px}#fcTable th{white-space:nowrap}#fcTable td:first-child{min-width:4em}#fcTable .fcn{display:block;font-size:11px;line-height:1.3;color:var(--mut);padding-bottom:4px}
 .add{width:100%;height:48px;border:1.5px dashed var(--line);border-radius:14px;background:none;font-weight:700;color:var(--mut);margin-bottom:12px}
 .tabs a{display:grid;justify-items:center;gap:2px;padding:8px 0 6px;font-size:11px;color:var(--mut);text-decoration:none;min-height:56px}
 .tabs a.on{color:var(--acc);font-weight:700}
@@ -339,6 +342,8 @@ body.gated .tabs,body.gated #st{display:none}
 
   <!-- 資産 -->
   <section id="v-assets" hidden>
+    <div class="seg" style="background:var(--line)"><button id="asNowTab" class="on" aria-pressed="true">今の資産</button><button id="asFcTab" aria-pressed="false">将来の見通し</button></div>
+    <div id="asNowView">
     <div class="card">
       <div class="sub">資産の合計</div>
       <div class="big num" id="asTot"></div>
@@ -372,6 +377,39 @@ body.gated .tabs,body.gated #st{display:none}
       </div>
     </div>
     <div id="asLists"></div>
+    </div>
+    <div id="asFcView" hidden>
+      <div class="card" id="fcEmpty"><p class="sub" style="margin:0">「今の資産」か「毎月の貯蓄」を下に入れると、将来の資産の見通しが出ます。記録や口座の登録がまだなくても使えます。</p></div>
+      <div class="card" id="fcResult" hidden>
+        <div class="sub" id="fcEndLbl"></div>
+        <div class="big num" id="fcEnd"></div>
+        <div class="sub num" id="fcFrom" style="white-space:normal"></div>
+        <p class="err" id="fcMinus" style="margin:4px 0 0" hidden></p>
+        <div class="row sub" style="justify-content:space-between;margin-top:10px"><span id="fcRead" aria-live="polite"></span><span class="leg" id="fcLeg" style="flex:none" hidden><span><i style="background:var(--acc);border-radius:50%"></i>大きな支出</span></span></div>
+        <div class="fig"><svg id="fcChart" role="img" aria-label="将来の資産の折れ線グラフ。金額は下の表にもあります"></svg></div>
+        <p class="note" style="margin:8px 0 0">この結果は目安です。収入や物価の変化、税金、投資の値下がりは入っていないため、実際の金額とは変わります。</p>
+      </div>
+      <div class="card" id="fcSet"><h2>条件</h2>
+        <div class="field"><label for="fcStart">今の資産 ¥</label><input id="fcStart" class="num" inputmode="numeric" autocomplete="off"><button class="btn" id="fcStartSign" aria-label="今の資産のプラスとマイナスを切り替える">±</button></div>
+        <p class="sub fch" id="fcStartHint"></p>
+        <div class="field"><label for="fcSave">毎月の貯蓄 ¥</label><input id="fcSave" class="num" inputmode="numeric" autocomplete="off"><button class="btn" id="fcSaveSign" aria-label="毎月の貯蓄のプラスとマイナスを切り替える">±</button></div>
+        <p class="sub fch" id="fcSaveHint"></p>
+        <div class="field"><label for="fcRate">運用利回り %</label><input id="fcRate" class="num" inputmode="decimal" autocomplete="off"><span class="sub">1年あたり</span></div>
+        <p class="sub fch">預金も含めた資産全体の平均です。預金だけなら0のままで大丈夫です。</p>
+        <div class="field"><label for="fcYears">期間</label><select id="fcYears"><option value="5">5年</option><option value="10">10年</option><option value="15">15年</option><option value="20">20年</option><option value="25">25年</option><option value="30">30年</option><option value="40">40年</option></select></div>
+      </div>
+      <div class="card fx"><h2>大きな支出</h2>
+        <ul class="list" id="fcEvents"></ul>
+        <div class="field"><label for="fcEvName">名前</label><input id="fcEvName" type="text" placeholder="例：車の買い替え" maxlength="20" autocomplete="off"></div>
+        <div class="field"><label for="fcEvYear">いつ</label><select id="fcEvYear"></select></div>
+        <div class="field"><label for="fcEvAmt">金額 ¥</label><input id="fcEvAmt" class="num" inputmode="numeric" placeholder="例：2,000,000" autocomplete="off"></div>
+        <div class="row" style="margin-top:10px"><p class="err" id="fcEvErr" role="alert" style="flex:1;margin:0"></p><button class="btn" id="fcEvAdd" style="background:var(--acc);color:#fff;border-color:var(--acc)">追加</button></div>
+      </div>
+      <div class="card" id="fcTableCard" hidden><h2>年ごとの見通し</h2>
+        <table id="fcTable"><thead><tr><th>年末</th><th>貯蓄と運用</th><th>大きな支出</th><th>資産</th></tr></thead><tbody id="fcRows"></tbody></table>
+        <p class="sub" style="margin:8px 0 0">大きな支出は、その年の年末にまとめて引いています。ローンの返済を支出に記録している場合、返済で減る借入の分は入らないため、少なめに出ます。</p>
+      </div>
+    </div>
   </section>
 
   <!-- 設定 -->
@@ -434,6 +472,7 @@ body.gated .tabs,body.gated #st{display:none}
 
 <script src="./firebase-config.js"></script>
 <script src="./push-config.js"></script>
+<script src="./forecast.js" defer></script>
 <script src="./app.js" defer></script>
 </body>
 </html>
