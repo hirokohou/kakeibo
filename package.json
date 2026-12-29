@@ -1,0 +1,13 @@
+{
+  "name": "kakeibo-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ふたりの家計簿（PWA）",
+  "scripts": {
+    "build": "esbuild src/app.js --bundle --minify --format=iife --target=es2020,safari15 --outfile=app.js"
+  },
+  "dependencies": {
+    "esbuild": "^0.25.0",
+    "firebase": "^13.4.0"
+  }
+}
